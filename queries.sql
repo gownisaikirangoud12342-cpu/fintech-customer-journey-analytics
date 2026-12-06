@@ -1,0 +1,4 @@
+SELECT channel, COUNT(*) AS visitors, SUM(lead) AS leads, SUM(funded) AS funded, ROUND(100.0*SUM(funded)/COUNT(*),2) AS visitor_funded_pct FROM customers GROUP BY channel ORDER BY visitor_funded_pct DESC;
+WITH stages AS (SELECT COUNT(*) AS visitors, SUM(lead) AS leads, SUM(onboarding_started) AS started, SUM(verified) AS verified, SUM(funded) AS funded, SUM(active_30d) AS active, SUM(retained_90d) AS retained FROM customers) SELECT *, ROUND(100.0*verified/NULLIF(started,0),2) AS verification_pct, ROUND(100.0*retained/NULLIF(active,0),2) AS retention_pct FROM stages;
+WITH channel_rates AS (SELECT channel, AVG(1.0*funded) AS rate FROM customers GROUP BY channel) SELECT channel, rate, DENSE_RANK() OVER (ORDER BY rate DESC) AS conversion_rank FROM channel_rates;
+SELECT COUNT(*) AS invalid_rows FROM customers WHERE lead NOT IN (0,1) OR onboarding_started>lead OR verified>onboarding_started OR funded>verified OR active_30d>funded OR retained_90d>active_30d;
